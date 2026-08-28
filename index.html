@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Artwod interview</title>
+  <style>
+    :root {
+      --paper: #f4f1ea;
+      --paper-raised: #faf8f2;
+      --paper-sunk: #ece8de;
+      --ink: #17150f;
+      --ink-soft: #3a372e;
+      --ink-muted: #666155;
+      --hairline: rgba(23, 21, 15, 0.14);
+      --hairline-strong: rgba(23, 21, 15, 0.28);
+      --focus: rgba(23, 21, 15, 0.22);
+      --serif: Baskerville, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --sans: "Avenir Next", Avenir, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--paper);
+      color: var(--ink);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.5;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    * {
+      scrollbar-color: var(--ink-muted) var(--paper-sunk);
+      scrollbar-width: thin;
+    }
+
+    button,
+    summary {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .page-shell {
+      display: grid;
+      grid-template-columns: minmax(250px, 304px) minmax(0, 1fr);
+      gap: clamp(36px, 5vw, 76px);
+      width: min(100%, 1440px);
+      margin: 0 auto;
+      padding: clamp(24px, 4vw, 56px);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 32px;
+      align-self: start;
+      max-height: calc(100vh - 64px);
+      overflow-y: auto;
+      padding: 4px 28px 28px 4px;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .site-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .topic-tree {
+      display: grid;
+      gap: 28px;
+      margin-top: 44px;
+    }
+
+    .tree-group {
+      min-width: 0;
+    }
+
+    .tree-group-title {
+      margin: 0 0 10px;
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      text-transform: lowercase;
+    }
+
+    .tree-list {
+      display: grid;
+      gap: 2px;
+      margin: 0 0 0 5px;
+      padding: 0 0 0 17px;
+      border-left: 1px solid var(--hairline-strong);
+      list-style: none;
+    }
+
+    .tree-list li {
+      position: relative;
+      min-width: 0;
+    }
+
+    .tree-list li::before {
+      position: absolute;
+      top: 22px;
+      left: -17px;
+      width: 12px;
+      height: 1px;
+      background: var(--hairline-strong);
+      content: "";
+    }
+
+    .topic-button {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.0625rem;
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: left;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .topic-button:hover {
+      background: var(--paper-sunk);
+    }
+
+    .topic-button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .mobile-header {
+      display: none;
+    }
+
+    .content {
+      min-width: 0;
+      max-width: 920px;
+      padding: 8px 0 80px;
+    }
+
+    .content-header {
+      display: flex;
+      align-items: end;
+      min-height: 112px;
+      padding: 0 0 26px;
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+
+    .content-title {
+      max-width: 18ch;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(2.75rem, 6.5vw, 5.25rem);
+      font-weight: 600;
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .topic-content {
+      min-width: 0;
+      margin-top: 18px;
+    }
+
+    .sequence,
+    .cue-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .sequence {
+      counter-reset: interview-step;
+    }
+
+    .sequence-item {
+      counter-increment: interview-step;
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 18px;
+      padding: 24px 0 26px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .sequence-item::before {
+      color: var(--ink-muted);
+      content: counter(interview-step, decimal-leading-zero);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      line-height: 1.7;
+    }
+
+    .step-body {
+      min-width: 0;
+    }
+
+    .step-label {
+      max-width: 48ch;
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.34;
+      overflow-wrap: anywhere;
+    }
+
+    .cue-list {
+      display: grid;
+      gap: 7px;
+      max-width: 70ch;
+      margin-top: 12px;
+      color: var(--ink-soft);
+    }
+
+    .cue-list li {
+      position: relative;
+      padding-left: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .cue-list li::before {
+      position: absolute;
+      top: 0.73em;
+      left: 0;
+      width: 8px;
+      height: 1px;
+      background: var(--ink-muted);
+      content: "";
+    }
+
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 40px;
+    }
+
+    .branch {
+      min-width: 0;
+      padding: 24px 0 28px;
+      border-bottom: 1px solid var(--hairline);
+      break-inside: avoid;
+    }
+
+    .branch-title {
+      max-width: 28ch;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.012em;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    .branch .cue-list {
+      margin-top: 14px;
+      font-size: 1.0625rem;
+      line-height: 1.48;
+    }
+
+    .topic-content.is-entering {
+      animation: content-enter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes content-enter {
+      from {
+        opacity: 0.72;
+        transform: translateY(5px);
+        clip-path: inset(0 0 5% 0);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        clip-path: inset(0);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .page-shell {
+        grid-template-columns: minmax(220px, 250px) minmax(0, 1fr);
+        gap: 36px;
+        padding: 28px;
+      }
+
+      .sidebar {
+        top: 24px;
+        max-height: calc(100vh - 48px);
+        padding-right: 22px;
+      }
+
+      .branch-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page-shell {
+        display: block;
+        padding: 18px 18px 48px;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-header {
+        display: block;
+        padding: 4px 0 20px;
+        border-bottom: 1px solid var(--hairline-strong);
+      }
+
+      .mobile-header .site-title {
+        max-width: none;
+        font-size: clamp(2rem, 4vw, 3rem);
+      }
+
+      .mobile-outline {
+        margin-top: 18px;
+      }
+
+      .mobile-outline summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 14px;
+        background: var(--paper-raised);
+        cursor: pointer;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        list-style: none;
+      }
+
+      .mobile-outline summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .mobile-outline summary::after {
+        content: "+";
+        font-family: var(--mono);
+        font-weight: 400;
+      }
+
+      .mobile-outline[open] summary::after {
+        content: "−";
+      }
+
+      .mobile-outline .topic-tree {
+        gap: 22px;
+        margin: 20px 0 4px;
+        padding: 0 6px;
+      }
+
+      .content {
+        max-width: none;
+        padding: 0 0 48px;
+      }
+
+      .content-header {
+        min-height: 0;
+        padding: 34px 0 20px;
+      }
+
+      .content-title {
+        max-width: 12ch;
+        font-size: clamp(2.75rem, 6.5vw, 5.25rem);
+      }
+
+      .topic-content {
+        margin-top: 8px;
+      }
+
+      .sequence-item {
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 10px;
+        padding: 19px 0 21px;
+      }
+
+      .step-label {
+        max-width: none;
+        font-size: 1.5rem;
+      }
+
+      .cue-list {
+        font-size: 1.0625rem;
+      }
+
+      .branch {
+        padding: 20px 0 23px;
+      }
+
+      .branch-title {
+        max-width: 18ch;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .topic-content.is-entering {
+        animation: none;
+      }
+    }
+
+    @media print {
+      :root {
+        --paper: #ffffff;
+        --paper-raised: #ffffff;
+        --paper-sunk: #f4f4f4;
+      }
+
+      .page-shell {
+        display: block;
+        max-width: none;
+        padding: 0;
+      }
+
+      .sidebar,
+      .mobile-header {
+        display: none;
+      }
+
+      .content {
+        max-width: none;
+        padding: 0;
+      }
+
+      .content-title {
+        font-size: 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--
+  THESIS: A stable interview tree with one focused branch, not a radial mind map or a dense all-at-once diagram.
+  OWN-WORLD: Warm paper, soft-black ink, hairline ledger rules, serif headings, sans-serif prompts, and mono sequence markers.
+  STORY: Jason chooses a topic, glances at his own cues, and speaks without reading a script.
+  FIRST VIEWPORT: A sticky topic tree occupies the left rail while Prioritizing bugs opens in the wide reading pane.
+  FORM: Responsive split-pane outline, shaped directly from a precise request without a concept round.
+  FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+  -->
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Interview topics">
+      <h1 class="site-title">Artwod interview</h1>
+      <nav class="topic-tree" data-topic-tree></nav>
+    </aside>
+
+    <div class="mobile-header">
+      <h1 class="site-title">Artwod interview</h1>
+      <details class="mobile-outline" data-mobile-outline>
+        <summary>Topics</summary>
+        <nav class="topic-tree" data-topic-tree aria-label="Interview topics"></nav>
+      </details>
+    </div>
+
+    <main class="content" aria-live="polite">
+      <header class="content-header">
+        <h2 class="content-title" data-topic-title>Prioritizing bugs</h2>
+      </header>
+      <div class="topic-content" data-topic-content></div>
+    </main>
+  </div>
+
+  <script>
+    const groups = [
+      {
+        label: 'How I work',
+        topics: [
+          { id: 'support', label: 'My support process' },
+          { id: 'priority', label: 'Prioritizing bugs' },
+          { id: 'community', label: 'Community' }
+        ]
+      },
+      {
+        label: 'AI',
+        topics: [
+          { id: 'ai-practice', label: 'My AI practice' },
+          { id: 'ai-experiences', label: 'AI experiences' },
+          { id: 'before-ai', label: 'Before AI' }
+        ]
+      },
+      {
+        label: 'Support stories',
+        topics: [
+          { id: 'talkback', label: 'TalkBack' },
+          { id: 'journals', label: 'Lost journals' },
+          { id: 'table-import', label: 'Custom table import' },
+          { id: 'icloud-163', label: 'iCloud 1.6.3' }
+        ]
+      },
+      {
+        label: 'Practical',
+        topics: [
+          { id: 'eor', label: 'Working arrangement' }
+        ]
+      }
+    ];
+
+    const topics = {
+      support: {
+        title: 'My support process',
+        mode: 'sequence',
+        items: [
+          { label: 'Receive user feedback / Sentry error' },
+          { label: 'Understand the impact', cues: ['How does the user feel?', 'How is the user impacted?', 'How is product perception impacted?', 'How is the business impacted by that perception?'] },
+          { label: 'Respond to the user', cues: ['Empathy', 'Reassurance', 'Action', 'Ask for details', 'Plan follow-up'] },
+          { label: 'Reproduce' },
+          { label: 'Understand the root cause' },
+          { label: 'Repair' },
+          { label: 'Verify', cues: ['Live testing', 'Unit testing'] },
+          { label: 'OTA the update and protect against regressions' },
+          { label: 'Follow up', cues: ['Is it resolved?', 'Further feedback', 'Leave the door open'] }
+        ]
+      },
+      priority: {
+        title: 'Prioritizing bugs',
+        mode: 'sequence',
+        items: [
+          { label: 'How is the user actually affected?' },
+          { label: 'Can they continue what they were trying to do?' },
+          { label: 'What happens if we wait?' },
+          { label: 'Is there a safe and reasonable workaround?' },
+          { label: 'How many users are affected or may be affected?' },
+          { label: 'What do I know, and what am I still assuming?' },
+          { label: 'Is this tied to the current release or has it been around?' },
+          { label: 'What product promise is being broken?' },
+          { label: 'Why this before that?', cues: ['If the impact is similar, which fix is safer or faster?'] }
+        ]
+      },
+      community: {
+        title: 'Community',
+        mode: 'sequence',
+        items: [
+          { label: 'Build in public' },
+          { label: 'Create an atmosphere of community and trust' },
+          { label: 'Users tell me what is on their mind' }
+        ]
+      },
+      'ai-practice': {
+        title: 'My AI practice',
+        mode: 'branches',
+        items: [
+          { label: 'Thinking stays with me', cues: ['Lauren Tan: AI is not a tool to outsource your thinking', 'I do the thinking', 'I must understand', 'Whatever I ship is my responsibility'] },
+          { label: 'Organic architecture', cues: ['Definition: Design the codebase so new code naturally grows in the right shape', 'Put the rules in the architecture so I and AI do the right thing by default', 'Priority 1 — Eliminate the problem through architecture or better data structures', 'Priority 2 — Make CI catch it with a lint or test', 'Priority 3 — Put it in an agent skill or written rule', 'Priority 4 — Depend on human review', 'Strong foundations and hard constraints', 'Refactor the codebase', 'Strong type systems and compiler diagnostics', 'Dune architecture / 1,000 PRs in a month'] },
+          { label: 'Knowledge of tools', cues: ['Lauren Tan: The skill of being a developer is knowledge in tools', 'Models have different personalities and shortcomings', 'GPT: thorough / over-engineers / slightly paranoid', 'Makes mountains out of molehills', "Account for my weaknesses and the model's weaknesses"] },
+          { label: 'Teaching children', cues: ['Express it in a way they understand', 'Appropriate medium to show learning', 'Different needs and conditions', 'Likely places they will misunderstand', 'Direct 30 independent children—individually or as a group'] },
+          { label: 'Managing agents', cues: ['Identify what they are very good at', 'Identify where they are very weak', 'Organic environment for their best work', 'Safe to fail and retry', 'Tools and systems in place', 'Constrain them in some ways', 'Totally release them in other ways'] },
+          { label: 'Workflow', cues: ['Understand what I want and how it should work', 'Rules and guidance', 'Read, understand, and explore the code, patterns, and architecture'] },
+          { label: 'Proof', cues: ['Model output is not proof', 'Prove it to itself', 'Prove it to me', 'Review / test / validate', 'E2E from the UI'] },
+          { label: 'Cursor cloud agents', cues: ['Send work to the cloud', 'Free up my machine for other work', 'Video showing the issue is resolved', 'PR created', 'Bots take a first pass'] },
+          { label: 'Abstraction level', cues: ['Mostly one layer up', 'Architecture / constraints / workflow / evaluation / proof', 'Less direct code-level work lately', 'Weakest area: talking through code-level details'] }
+        ]
+      },
+      'ai-experiences': {
+        title: 'AI experiences',
+        mode: 'branches',
+        items: [
+          { label: 'Factory Mission', cues: ['Can I fully automate this refactor and guarantee it works?', 'HTML/CSS design system → Flutter', 'E2E from the UI', 'Agents make claims that are not true', 'Importance of E2E testing', 'Final refinements'] },
+          { label: 'Broken Flutter widgets', cues: ['AI-generated widgets looked plausible but kept breaking', "Flutter's layout system", 'Simon Lightfoot / Flutter study group', 'Constraints go down / sizes go up / parents set position', 'Rewrite the widgets by hand', 'Understand the system to judge the model'] },
+          { label: 'iCloud storage', cues: ['AI kept making the same mistakes', 'Why?', 'Reframe: local storage / Apple owns the sync lifecycle', 'Read the documentation', 'FileManager / NSFileCoordinator / UIDocument / NSDocument', 'Study open-source repos using those APIs', 'Arrive at the architecture', 'Still has issues'] },
+          { label: 'Riverpod architecture', cues: ['Provider / get_it → Riverpod', "Andrea Bizzotto's blogs", 'Feature-first / presentation / application / domain / data', 'Riverpod 3 codegen / read-write split', 'Built-in reactivity', "Refine it for Mythic's constraints", 'Maybe my second attempt to nail down organic architecture', 'Make the agent follow it'] },
+          { label: 'M.Sc. autoresearch team project', cues: ['Past-semester team project', 'I designed the agent-loop architecture', 'TREC question classification', 'Agent inside a Docker container', 'Fixed task / data / evaluation', 'Hill climb: keep model changes that improve fine Macro F1', '12-hour run budget', 'Failure modes → change the wording and design', 'Small wording changes / overthinker', 'It did really well', 'Autoresearch can work anywhere with a measurable hill'] }
+        ]
+      },
+      'before-ai': {
+        title: 'Before AI',
+        mode: 'branches',
+        items: [
+          { label: 'Grow with Google / Android Basics, 2018', cues: ["Holt's Bookstore", 'Final inventory app', 'All code by hand', 'No follow-along tutorial', 'Learned OOP', 'Ancient history', 'Stopped after the Nanodegree / tinkered elsewhere'] },
+          { label: "JR's Pizza", cues: ['Local pizza shop', 'On Google Play for years', 'No longer listed', 'Not very good'] }
+        ]
+      },
+      talkback: {
+        title: 'TalkBack',
+        mode: 'sequence',
+        items: [
+          { label: 'Email and Discord' },
+          { label: 'Completely blocked' },
+          { label: 'Semantic checker' },
+          { label: 'Invisible dialog' },
+          { label: 'OTA in about 20 hours' },
+          { label: 'User confirmed' }
+        ]
+      },
+      journals: {
+        title: 'Lost journals',
+        mode: 'sequence',
+        items: [
+          { label: 'Files appeared gone' },
+          { label: 'Rule out Clear' },
+          { label: 'Switch storage twice' },
+          { label: 'Files recovered' }
+        ]
+      },
+      'table-import': {
+        title: 'Custom table import',
+        mode: 'sequence',
+        items: [
+          { label: 'Blamed the refactor' },
+          { label: 'Plain-text box' },
+          { label: 'Corrected my assumption' },
+          { label: 'Confusing UI copy' }
+        ]
+      },
+      'icloud-163': {
+        title: 'iCloud 1.6.3',
+        mode: 'sequence',
+        items: [
+          { label: 'Get the version' },
+          { label: 'Ship the same day' },
+          { label: 'Reinstall' },
+          { label: 'User confirmed' }
+        ]
+      },
+      eor: {
+        title: 'Working arrangement',
+        mode: 'branches',
+        items: [
+          { label: 'In one sentence', cues: ['An EOR is the legal bridge between Artwod in Belgium and me in Germany'] },
+          { label: "Artwod's side", cues: ['A business-to-business service relationship with the EOR', 'Artwod funds my salary, employer costs, and the provider fee through the EOR', 'The exact EOR entity that contracts with or invoices Artwod depends on the provider agreement'] },
+          { label: 'My side', cues: ['A German employment relationship', "The EOR's German entity is my legal employer", 'It provides my German contract and handles payroll, taxes, benefits, and employment compliance'] },
+          { label: 'Day to day', cues: ['I work for Artwod', 'Artwod directs my role, priorities, and performance'] },
+          { label: 'Benefit to Artwod', cues: ['No need to create and maintain its own German company', 'Faster setup', 'Less local employment administration for one international employee'] },
+          { label: 'Providers', cues: ['Deel and two other providers under consideration'] }
+        ]
+      }
+    };
+
+    const escapeHtml = (value) => value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+
+    const renderCueList = (cues = []) => {
+      if (cues.length === 0) return '';
+      return `<ul class="cue-list">${cues.map((cue) => `<li>${escapeHtml(cue)}</li>`).join('')}</ul>`;
+    };
+
+    const renderSequence = (items) => `
+      <ol class="sequence">
+        ${items.map((item) => `
+          <li class="sequence-item">
+            <div class="step-body">
+              <div class="step-label">${escapeHtml(item.label)}</div>
+              ${renderCueList(item.cues)}
+            </div>
+          </li>
+        `).join('')}
+      </ol>
+    `;
+
+    const renderBranches = (items) => `
+      <div class="branch-grid">
+        ${items.map((item) => `
+          <section class="branch">
+            <h3 class="branch-title">${escapeHtml(item.label)}</h3>
+            ${renderCueList(item.cues)}
+          </section>
+        `).join('')}
+      </div>
+    `;
+
+    const renderTree = () => groups.map((group) => `
+      <section class="tree-group">
+        <h2 class="tree-group-title">${escapeHtml(group.label)}</h2>
+        <ul class="tree-list">
+          ${group.topics.map((topic) => `
+            <li>
+              <button class="topic-button" type="button" data-topic="${topic.id}" aria-pressed="false">
+                ${escapeHtml(topic.label)}
+              </button>
+            </li>
+          `).join('')}
+        </ul>
+      </section>
+    `).join('');
+
+    const topicTitle = document.querySelector('[data-topic-title]');
+    const topicContent = document.querySelector('[data-topic-content]');
+    const mobileOutline = document.querySelector('[data-mobile-outline]');
+
+    document.querySelectorAll('[data-topic-tree]').forEach((tree) => {
+      tree.innerHTML = renderTree();
+    });
+
+    const selectTopic = (id, updateHash = true) => {
+      const topic = topics[id];
+      if (!topic) return;
+
+      document.querySelectorAll('[data-topic]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.topic === id));
+      });
+
+      topicTitle.textContent = topic.title;
+      topicContent.innerHTML = topic.mode === 'sequence'
+        ? renderSequence(topic.items)
+        : renderBranches(topic.items);
+
+      topicContent.classList.remove('is-entering');
+      requestAnimationFrame(() => topicContent.classList.add('is-entering'));
+
+      if (updateHash) {
+        history.replaceState(null, '', `#${id}`);
+      }
+
+      if (mobileOutline.open && window.matchMedia('(max-width: 720px)').matches) {
+        mobileOutline.open = false;
+      }
+    };
+
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-topic]');
+      if (!button) return;
+      selectTopic(button.dataset.topic);
+    });
+
+    window.addEventListener('hashchange', () => {
+      const id = window.location.hash.slice(1);
+      if (topics[id]) selectTopic(id, false);
+    });
+
+    const initialTopic = window.location.hash.slice(1);
+    selectTopic(topics[initialTopic] ? initialTopic : 'priority', false);
+  </script>
+</body>
+</html>
